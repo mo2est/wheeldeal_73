@@ -503,7 +503,6 @@ body {
     background: #ffffff;
     box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     transition: transform .15s ease, box-shadow .15s ease;
-    height: 100%;
     width: 100%;
 }
 
@@ -524,11 +523,31 @@ body {
 .ad-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ad-card__placeholder { color: #cbd5e1; font-size: 36px; }
 
-.ad-card__body { display: flex; flex-direction: column; gap: 8px; }
-.ad-card__title { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin: 0; }
-.ad-card__desc { margin: 0; color: #475569; line-height: 1.5; }
+.ad-card__body { 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between;
+    height: 100%;
+}
+.ad-card__title { 
+    font-size: 1.1rem; 
+    font-weight: 700; 
+    color: #0f172a; 
+    margin: 0; 
+    padding-right: 40px; 
+    word-wrap: break-word; 
+    overflow-wrap: break-word; 
+    hyphens: auto;
+    line-height: 1.3;
+}
 
-.ad-card__meta { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ad-card__meta { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    gap: 12px; 
+    margin-top: 12px;
+}
 .ad-card__badge { background: #111827; color: #ffffff; border-radius: 8px; padding: 6px 10px; font-size: .85rem; font-weight: 600; }
 .ad-card__price { color: #0f172a; font-weight: 600; font-size: 1.15rem; }
 
