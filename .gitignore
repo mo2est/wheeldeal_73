@@ -56,11 +56,11 @@ coverage.xml
 # Django stuff
 *.log
 local_settings.py
-db.sqlite3
+# db.sqlite3  # Commented out to include in repository
 db.sqlite3-journal
 db.backup.sqlite3
-*.sqlite3
-*.db
+# *.sqlite3  # Commented out to include in repository
+# *.db  # Commented out to include in repository
 
 # Django media and static files
 media/
@@ -223,10 +223,10 @@ local_settings.py
 dev_settings.py
 test_settings.py
 
-# Database files
-*.sqlite3
-*.db
-*.sql
+# Database files (commented out to include db.sqlite3)
+# *.sqlite3
+# *.db
+# *.sql
 
 # Media files (uncomment if you want to track media)
 # media/
