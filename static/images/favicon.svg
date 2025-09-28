@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="wheelGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2c3e50;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#34495e;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Колесо -->
+  <circle cx="16" cy="16" r="14" fill="url(#wheelGradient)" stroke="#1a252f" stroke-width="1"/>
+  
+  <!-- Центральная часть -->
+  <circle cx="16" cy="16" r="6" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="0.5"/>
+  
+  <!-- Спицы -->
+  <line x1="16" y1="4" x2="16" y2="28" stroke="#34495e" stroke-width="1.5"/>
+  <line x1="4" y1="16" x2="28" y2="16" stroke="#34495e" stroke-width="1.5"/>
+  <line x1="8.5" y1="8.5" x2="23.5" y2="23.5" stroke="#34495e" stroke-width="1.5"/>
+  <line x1="23.5" y1="8.5" x2="8.5" y2="23.5" stroke="#34495e" stroke-width="1.5"/>
+  
+  <!-- Центральная точка -->
+  <circle cx="16" cy="16" r="2" fill="#e74c3c"/>
+</svg>

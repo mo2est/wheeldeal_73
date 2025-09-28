@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ advertisement.title }} - WheelDeal{% endblock %}
+
+{% block content %}
+
+{% csrf_token %}
+<div class="container mt-4 advertisement-detail">
+    
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:category_detail' advertisement.category.slug %}">{{ advertisement.category.name }}</a></li>
+            {% if advertisement.subcategory %}
+            <li class="breadcrumb-item"><a href="{% url 'products:category_detail' advertisement.subcategory.slug %}">{{ advertisement.subcategory.name }}</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active" aria-current="page">{{ advertisement.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        
+        <div class="col-lg-8">
+            <div class="card position-relative">
+                
+                {% if user.is_authenticated %}
+                <button class="btn btn-link favorite-btn position-absolute" 
+                        style="top: 15px; right: 15px; z-index: 10; padding: 8px;"
+                        data-advertisement-id="{{ advertisement.pk }}"
+                        onclick="toggleFavorite({{ advertisement.pk }})">
+                    <i class="{% if is_favorite %}fas{% else %}far{% endif %} fa-heart favorite-icon" style="color: {% if is_favorite %}red{% else %}black{% endif %}; font-size: 1.5rem;"></i>
+                </button>
+                {% endif %}
+                
+                <div class="card-body">
+                    <h2 class="card-title">{{ advertisement.title }}</h2>
+                    
+                    {% if images %}
+                    
+                    <div class="mb-3">
+                        <img id="main-image" src="{{ images.0.image.url }}" class="img-fluid rounded" alt="{{ advertisement.title }}" style="max-height: 500px; width: 100%; object-fit: contain;">
+                    </div>
+                    
+                    
+                    {% if images|length > 1 %}
+                    <div class="row">
+                        {% for image in images %}
+                        <div class="col-2 mb-2">
+                            <img src="{{ image.image.url }}" class="img-thumbnail thumbnail-image" alt="Изображение {{ forloop.counter }}" 
+                                 style="width: 100%; height: 80px; object-fit: cover; cursor: pointer;"
+                                 onclick="changeMainImage('{{ image.image.url }}')">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-image"></i> Изображения не загружены
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="price mb-3" data-price="{{ advertisement.price }}">{% if advertisement.price_for_quantity > 1 %} за {{ advertisement.price_for_quantity }} шт.{% else %} за шт.{% endif %}</h3>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-dark text-white fs-6 condition-badge">
+                            {% if advertisement.condition == 'new' %}Новое{% elif advertisement.condition == 'used' %}Б/у{% elif advertisement.condition == 'refurbished' %}Восстановленное{% else %}{{ advertisement.condition }}{% endif %}
+                        </span>
+                    </div>
+
+                    
+                    <div class="mb-4">
+                        <h5>Контактная информация</h5>
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item px-0">
+                                <i class="fas fa-user me-2"></i>
+                                <strong>{{ advertisement.contact_name }}</strong>
+                            </div>
+                            <div class="list-group-item px-0">
+                                <i class="fas fa-phone me-2"></i>
+                                <a href="tel:{{ advertisement.contact_phone }}" class="text-decoration-none">
+                                    {{ advertisement.contact_phone }}
+                                </a>
+                            </div>
+                            {% if advertisement.contact_email %}
+                            <div class="list-group-item px-0">
+                                <i class="fas fa-envelope me-2"></i>
+                                <a href="mailto:{{ advertisement.contact_email }}" class="text-decoration-none">
+                                    {{ advertisement.contact_email }}
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            
+            {% if parameters %}
+            <div class="mb-4">
+                <h5>Параметры</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        {# Явно выводим Производитель и Модель первыми, если есть #}
+                        {% if parameters.manufacturer %}
+                        <tr>
+                            <td><strong>Производитель:</strong></td>
+                            <td>{{ parameters.manufacturer }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if parameters.model %}
+                        <tr>
+                            <td><strong>Модель:</strong></td>
+                            <td>{{ parameters.model }}</td>
+                        </tr>
+                        {% endif %}
+
+                        {# Остальные параметры, кроме manufacturer и model #}
+                        {% for key, value in parameters.items %}
+                        {% if key != 'manufacturer' and key != 'model' and key != 'material' %}
+                        <tr>
+                            <td><strong>
+                                {% if key == 'diameter' %}Диаметр
+                                {% elif key == 'bolt_pattern' %}Разболтовка
+                                {% elif key == 'center_bore' %}Диаметр центрального отверстия
+                                {% elif key == 'offset' %}Вылет (ET)
+                                {% elif key == 'width' %}Ширина
+                                {% elif key == 'tire_manufacturer' %}Производитель шин
+                                {% elif key == 'tire_width' %}Ширина шин
+                                {% elif key == 'tire_height' %}Высота профиля
+                                {% elif key == 'tire_diameter' %}Диаметр шин
+                                {% elif key == 'load_index' %}Индекс нагрузки
+                                {% elif key == 'speed_index' %}Индекс скорости
+                                {% elif key == 'season' %}Сезонность
+                                {% elif key == 'brand' %}Бренд
+                                {% else %}{{ key|title }}{% endif %}:
+                            </strong></td>
+                            <td>
+                                {% if key == 'season' and value == 'summer' %}Летние
+                                {% elif key == 'season' and value == 'winter' %}Зимние
+                                {% elif key == 'season' and value == 'all_season' %}Всесезонные
+                                {% else %}{{ value }}{% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            
+            <div class="mb-4">
+                <h5>Описание</h5>
+                <p>{{ advertisement.description|linebreaks }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function changeMainImage(imageUrl) {
+    document.getElementById('main-image').src = imageUrl;
+    
+    // Убираем активный класс со всех миниатюр
+    document.querySelectorAll('.thumbnail-image').forEach(img => {
+        img.classList.remove('border-primary');
+    });
+    
+    // Добавляем активный класс к выбранной миниатюре
+    event.target.classList.add('border-primary');
+}
+
+// Добавляем активный класс к первой миниатюре при загрузке
+document.addEventListener('DOMContentLoaded', function() {
+    const firstThumbnail = document.querySelector('.thumbnail-image');
+    if (firstThumbnail) {
+        firstThumbnail.classList.add('border-primary');
+    }
+});
+
+function toggleFavorite(advertisementId) {
+    // Получаем CSRF токен
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (!csrfToken) {
+        alert('Ошибка безопасности. Обновите страницу.');
+        return;
+    }
+    
+    fetch(`/products/favorites/toggle/${advertisementId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken.value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const icon = document.querySelector(`[data-advertisement-id="${advertisementId}"] .favorite-icon`);
+            
+            if (data.is_favorite) {
+                icon.style.color = 'red';
+                icon.classList.add('fas');
+                icon.classList.remove('far');
+            } else {
+                icon.style.color = 'black';
+                icon.classList.add('far');
+                icon.classList.remove('fas');
+            }
+            
+            // Показываем уведомление
+            if (data.message) {
+                showNotification(data.message, 'success');
+            }
+        } else {
+            showNotification('Ошибка: ' + data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка:', error);
+        showNotification('Произошла ошибка при добавлении в избранное', 'danger');
+    });
+}
+
+// Форматируем все цены с пробелами после тысяч
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('[data-price]').forEach(function(element) {
+        const price = parseFloat(element.getAttribute('data-price'));
+        if (!isNaN(price)) {
+            const formattedPrice = Math.floor(price).toLocaleString('ru-RU') + ' ₽';
+            element.textContent = formattedPrice + element.textContent;
+        }
+    });
+});
+</script>
+
+<style>
+.thumbnail-image.border-primary {
+    border-width: 3px !important;
+}
+
+/* Сохраняем контур блока с фотографиями */
+.advertisement-detail .card {
+    border: 1px solid rgba(222, 226, 230, 0.3) !important;
+    border-radius: 0.375rem !important;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05) !important;
+}
+
+.advertisement-detail .gallery-container {
+    border: 1px solid rgba(222, 226, 230, 0.3) !important;
+    border-radius: 0.375rem !important;
+}
+
+.advertisement-detail .gallery-container:hover {
+    border: 1px solid rgba(222, 226, 230, 0.3) !important;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Убираем все hover эффекты с детальной страницы */
+.advertisement-detail .card:hover {
+    transform: none !important;
+    /* Сохраняем базовую тень для контура */
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05) !important;
+}
+
+.advertisement-detail .thumbnail-image:hover {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.advertisement-detail .btn:hover {
+    transform: none !important;
+}
+
+.advertisement-detail .btn-primary:hover {
+    transform: none !important;
+}
+
+.advertisement-detail .btn-outline-primary:hover {
+    transform: none !important;
+}
+
+.advertisement-detail .advertisement-card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.advertisement-detail .gallery-item:hover {
+    transform: none !important;
+}
+
+.advertisement-detail .condition-badge:hover {
+    transform: none !important;
+}
+
+.advertisement-detail a:hover {
+    transform: none !important;
+}
+
+.advertisement-detail .page-link:hover {
+    transform: none !important;
+}
+
+/* Убираем hover эффекты для всех элементов на странице */
+.advertisement-detail *:hover {
+    transform: none !important;
+}
+</style>
+{% endblock %}

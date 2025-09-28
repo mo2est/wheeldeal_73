@@ -1,0 +1,405 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} - WHEELDEAL_73{% endblock %}
+
+{% block content %}
+
+{% csrf_token %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+                    {% if category.parent %}
+                    <li class="breadcrumb-item"><a href="{% url 'products:category_subcategories' category.parent.slug %}">{{ category.parent.name }}</a></li>
+                    {% endif %}
+                    <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+                </ol>
+            </nav>
+            
+            <h1 class="mb-4">{{ category.name }}</h1>
+            
+            {% if category.description %}
+            <p class="lead mb-4">{{ category.description }}</p>
+            {% endif %}
+            
+            
+            {% if category.parent and category.slug != 'drugoe' %}
+            <div class="mb-4">
+                <div class="card filter-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+                                <i class="fas fa-filter me-2"></i>Фильтр товаров
+                            </button>
+                        </h5>
+                    </div>
+                    <div class="collapse" id="filterCollapse">
+                        <div class="card-body">
+                            <form method="get" class="row g-3 filter-form">
+                                
+                                <div class="col-md-6">
+                                    <label for="search" class="form-label">Поиск по названию</label>
+                                    <input type="text" class="form-control" id="search" name="search" value="{{ request.GET.search }}" placeholder="Например: Michelin">
+                                </div>
+                                
+                                
+                                <div class="col-md-3">
+                                    <label for="min_price" class="form-label">Цена от</label>
+                                    <input type="number" class="form-control" id="min_price" name="min_price" value="{{ request.GET.min_price }}" placeholder="0">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="max_price" class="form-label">Цена до</label>
+                                    <input type="number" class="form-control" id="max_price" name="max_price" value="{{ request.GET.max_price }}" placeholder="100000">
+                                </div>
+                                
+                                
+                                <div class="col-md-3">
+                                    <label for="condition" class="form-label">Состояние</label>
+                                    <select class="form-select" id="condition" name="condition">
+                                        <option value="">Все</option>
+                                        <option value="new" {% if request.GET.condition == 'new' %}selected{% endif %}>Новое</option>
+                                        <option value="used" {% if request.GET.condition == 'used' %}selected{% endif %}>Б/у</option>
+                                        <option value="refurbished" {% if request.GET.condition == 'refurbished' %}selected{% endif %}>Восстановленное</option>
+                                    </select>
+                                </div>
+                                
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">Производитель</label>
+                                    <select class="form-select" name="manufacturer_select" id="manufacturer_select">
+                                        <option value="">Все</option>
+                                        {% for val in parameter_options.manufacturer %}
+                                        <option value="{{ val }}" {% if request.GET.manufacturer_select == val %}selected{% endif %}>{{ val }}</option>
+                                        {% endfor %}
+                                        <option value="__other__" {% if request.GET.manufacturer_select == '__other__' %}selected{% endif %}>Другое...</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" name="manufacturer_other" id="manufacturer_other" value="{{ request.GET.manufacturer_other }}" placeholder="Введите производителя" style="display: none;">
+                                </div>
+                                
+                                
+                                {% if category.parent and category.parent.name == 'Шины' %}
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">Ширина</label>
+                                    <select class="form-select" name="width_select" id="width_select">
+                                        <option value="">Все</option>
+                                        {% for val in parameter_options.width %}
+                                        <option value="{{ val }}" {% if request.GET.width_select == val %}selected{% endif %}>{{ val }}</option>
+                                        {% endfor %}
+                                        <option value="__other__" {% if request.GET.width_select == '__other__' %}selected{% endif %}>Другое...</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" name="width_other" id="width_other" value="{{ request.GET.width_other }}" placeholder="Например: 205" style="display: none;">
+                                </div>
+                                
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">Высота профиля</label>
+                                    <select class="form-select" name="height_select" id="height_select">
+                                        <option value="">Все</option>
+                                        {% for val in parameter_options.height %}
+                                        <option value="{{ val }}" {% if request.GET.height_select == val %}selected{% endif %}>{{ val }}</option>
+                                        {% endfor %}
+                                        <option value="__other__" {% if request.GET.height_select == '__other__' %}selected{% endif %}>Другое...</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" name="height_other" id="height_other" value="{{ request.GET.height_other }}" placeholder="Например: 55" style="display: none;">
+                                </div>
+                                
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">Диаметр</label>
+                                    <select class="form-select" name="diameter_select" id="diameter_select">
+                                        <option value="">Все</option>
+                                        {% for val in parameter_options.diameter %}
+                                        <option value="{{ val }}" {% if request.GET.diameter_select == val %}selected{% endif %}>{{ val }}</option>
+                                        {% endfor %}
+                                        <option value="__other__" {% if request.GET.diameter_select == '__other__' %}selected{% endif %}>Другое...</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" name="diameter_other" id="diameter_other" value="{{ request.GET.diameter_other }}" placeholder="Например: 16" style="display: none;">
+                                </div>
+                                
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">Индекс нагрузки</label>
+                                    <select class="form-select" name="load_index_select" id="load_index_select">
+                                        <option value="">Все</option>
+                                        {% for val in parameter_options.load_index %}
+                                        <option value="{{ val }}" {% if request.GET.load_index_select == val %}selected{% endif %}>{{ val }}</option>
+                                        {% endfor %}
+                                        <option value="__other__" {% if request.GET.load_index_select == '__other__' %}selected{% endif %}>Другое...</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" name="load_index_other" id="load_index_other" value="{{ request.GET.load_index_other }}" placeholder="Например: 91" style="display: none;">
+                                </div>
+                                
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">Индекс скорости</label>
+                                    <select class="form-select" name="speed_index_select" id="speed_index_select">
+                                        <option value="">Все</option>
+                                        {% for val in parameter_options.speed_index %}
+                                        <option value="{{ val }}" {% if request.GET.speed_index_select == val %}selected{% endif %}>{{ val }}</option>
+                                        {% endfor %}
+                                        <option value="__other__" {% if request.GET.speed_index_select == '__other__' %}selected{% endif %}>Другое...</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" name="speed_index_other" id="speed_index_other" value="{{ request.GET.speed_index_other }}" placeholder="Например: H" style="display: none;">
+                                </div>
+                                
+                                
+                                
+                                {% elif category.parent and category.parent.name == 'Диски' %}
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">Диаметр</label>
+                                    <select class="form-select" name="diameter_select" id="diameter_select">
+                                        <option value="">Все</option>
+                                        {% for val in parameter_options.diameter %}
+                                        <option value="{{ val }}" {% if request.GET.diameter_select == val %}selected{% endif %}>{{ val }}</option>
+                                        {% endfor %}
+                                        <option value="__other__" {% if request.GET.diameter_select == '__other__' %}selected{% endif %}>Другое...</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" name="diameter_other" id="diameter_other" value="{{ request.GET.diameter_other }}" placeholder="Например: 17" style="display: none;">
+                                </div>
+                                
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">Ширина</label>
+                                    <select class="form-select" name="width_select" id="width_select">
+                                        <option value="">Все</option>
+                                        {% for val in parameter_options.width %}
+                                        <option value="{{ val }}" {% if request.GET.width_select == val %}selected{% endif %}>{{ val }}</option>
+                                        {% endfor %}
+                                        <option value="__other__" {% if request.GET.width_select == '__other__' %}selected{% endif %}>Другое...</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" name="width_other" id="width_other" value="{{ request.GET.width_other }}" placeholder="Например: 7.5" style="display: none;">
+                                </div>
+                                
+                                
+                                <div class="col-md-6">
+                                    <label class="form-label">Разболтовка</label>
+                                    <select class="form-select" name="bolt_pattern_select" id="bolt_pattern_select">
+                                        <option value="">Все</option>
+                                        {% for val in parameter_options.bolt_pattern %}
+                                        <option value="{{ val }}" {% if request.GET.bolt_pattern_select == val %}selected{% endif %}>{{ val }}</option>
+                                        {% endfor %}
+                                        <option value="__other__" {% if request.GET.bolt_pattern_select == '__other__' %}selected{% endif %}>Другое...</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" name="bolt_pattern_other" id="bolt_pattern_other" value="{{ request.GET.bolt_pattern_other }}" placeholder="Например: 5x112" style="display: none;">
+                                </div>
+                                
+                                
+                                {% if category.slug != 'kovanye-diski' and category.slug != 'litye-diski' %}
+                                <div class="col-md-6">
+                                    <label class="form-label">Материал</label>
+                                    <select class="form-select" name="material_select" id="material_select">
+                                        <option value="">Все</option>
+                                        {% for val in parameter_options.material %}
+                                        <option value="{{ val }}" {% if request.GET.material_select == val %}selected{% endif %}>
+                                            {% if val == 'alloy' %}Легкосплавные
+                                            {% elif val == 'steel' %}Стальные
+                                            {% elif val == 'forged' %}Кованые
+                                            {% else %}{{ val }}{% endif %}
+                                        </option>
+                                        {% endfor %}
+                                        <option value="__other__" {% if request.GET.material_select == '__other__' %}selected{% endif %}>Другое...</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" name="material_other" id="material_other" value="{{ request.GET.material_other }}" placeholder="Введите материал" style="display: none;">
+                                </div>
+                                {% endif %}
+                                {% endif %}
+                                
+                                
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i class="fas fa-search me-1"></i>Применить фильтр
+                                    </button>
+                                    <a href="{% url 'products:category_detail' category.slug %}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i>Сбросить
+                                    </a>
+                                </div>
+                            </form>
+                            <script>
+                            (function() {
+                                function setupToggle(selectId, otherInputId) {
+                                    var selectEl = document.getElementById(selectId);
+                                    var otherEl = document.getElementById(otherInputId);
+                                    if (!selectEl || !otherEl) return;
+                                    function update() {
+                                        if (selectEl.value === '__other__') {
+                                            otherEl.style.display = '';
+                                        } else {
+                                            otherEl.style.display = 'none';
+                                        }
+                                    }
+                                    selectEl.addEventListener('change', update);
+                                    update();
+                                }
+                                setupToggle('manufacturer_select', 'manufacturer_other');
+                                {% if category.parent and category.parent.name == 'Шины' %}
+                                setupToggle('width_select', 'width_other');
+                                setupToggle('height_select', 'height_other');
+                                setupToggle('diameter_select', 'diameter_other');
+                                setupToggle('load_index_select', 'load_index_other');
+                                setupToggle('speed_index_select', 'speed_index_other');
+                                {% elif category.parent and category.parent.name == 'Диски' %}
+                                setupToggle('diameter_select', 'diameter_other');
+                                setupToggle('width_select', 'width_other');
+                                setupToggle('bolt_pattern_select', 'bolt_pattern_other');
+                                {% if category.slug != 'kovanye-diski' and category.slug != 'litye-diski' %}
+                                setupToggle('material_select', 'material_other');
+                                {% endif %}
+                                {% endif %}
+                            })();
+                            </script>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            
+            {% if ads_page_obj %}
+            <div class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="mb-0">Объявления</h2>
+                    {% if request.GET %}
+                    <span class="badge bg-primary fs-6">
+                        Найдено: {{ ads_page_obj.paginator.count }} {{ ads_page_obj.paginator.count|pluralize:"объявление,объявления,объявлений" }}
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="row gy-4">
+                    {% for ad in ads_page_obj %}
+                    <div class="col-lg-6 col-md-12">
+                        <div class="ad-card">
+                            {% if user.is_authenticated %}
+                            <button class="btn btn-link ad-card__fav" 
+                                    data-advertisement-id="{{ ad.pk }}"
+                                    onclick="event.preventDefault(); toggleFavorite({{ ad.pk }})"
+                                    aria-label="Добавить в избранное">
+                                <i class="{% if ad.is_favorite %}fas{% else %}far{% endif %} fa-heart"></i>
+                            </button>
+                            {% endif %}
+
+                            <a href="{% url 'products:advertisement_detail' ad.pk %}" class="ad-card__link">
+                                <div class="ad-card__media">
+                                    {% if ad.main_image %}
+                                    <img src="{{ ad.main_image.url }}" alt="{{ ad.title }}">
+                                    {% elif ad.all_images %}
+                                    <img src="{{ ad.all_images.0.image.url }}" alt="{{ ad.title }}">
+                                    {% else %}
+                                    <div class="ad-card__placeholder"><i class="fas fa-image"></i></div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="ad-card__body">
+                                    <h3 class="ad-card__title">{{ ad.title }}</h3>
+                                    <p class="ad-card__desc">{{ ad.description|truncatewords:25 }}</p>
+                                    <div class="ad-card__meta">
+                                        <span class="ad-card__badge">
+                                            {% if ad.condition == 'new' %}Новое{% elif ad.condition == 'used' %}Б/у{% elif ad.condition == 'refurbished' %}Восстановленное{% else %}{{ ad.condition }}{% endif %}
+                                        </span>
+                                        <span class="ad-card__price" data-price="{{ ad.price }}">{% if ad.price_for_quantity > 1 %} за {{ ad.price_for_quantity }} шт.{% else %} за шт.{% endif %}</span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                
+                {% if ads_page_obj.has_other_pages %}
+                <nav aria-label="Ads pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if ads_page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}ads_page=1">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}ads_page={{ ads_page_obj.previous_page_number }}">Предыдущая</a>
+                        </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Страница {{ ads_page_obj.number }} из {{ ads_page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        
+                        {% if ads_page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}ads_page={{ ads_page_obj.next_page_number }}">Следующая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}ads_page={{ ads_page_obj.paginator.num_pages }}">Последняя</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFavorite(advertisementId) {
+    // Получаем CSRF токен
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (!csrfToken) {
+        alert('Ошибка безопасности. Обновите страницу.');
+        return;
+    }
+    
+    fetch(`/products/favorites/toggle/${advertisementId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken.value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const icon = document.querySelector(`[data-advertisement-id="${advertisementId}"] .favorite-icon`);
+            
+            if (data.is_favorite) {
+                icon.style.color = 'red';
+                icon.classList.add('fas');
+                icon.classList.remove('far');
+            } else {
+                icon.style.color = 'black';
+                icon.classList.add('far');
+                icon.classList.remove('fas');
+            }
+            
+            // Показываем уведомление
+            if (data.message) {
+                showNotification(data.message, 'success');
+            }
+        } else {
+            showNotification('Ошибка: ' + data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка:', error);
+        showNotification('Произошла ошибка при добавлении в избранное', 'danger');
+    });
+}
+
+// Форматируем все цены с пробелами после тысяч
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('[data-price]').forEach(function(element) {
+        const price = parseFloat(element.getAttribute('data-price'));
+        if (!isNaN(price)) {
+            const formattedPrice = Math.floor(price).toLocaleString('ru-RU') + ' ₽';
+            element.textContent = formattedPrice + element.textContent;
+        }
+    });
+});
+</script>
+{% endblock %}
+

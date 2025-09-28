@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Избранное - WHEELDEAL_73{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Избранное</li>
+                </ol>
+            </nav>
+            
+            <h1 class="mb-4">Избранное</h1>
+            
+            {% if page_obj %}
+            <div class="row">
+                {% for favorite in page_obj %}
+                <div class="col-lg-6 col-md-12 mb-4">
+                    <div class="card advertisement-card h-100 position-relative">
+                        
+                        <button class="btn btn-link favorite-btn position-absolute" 
+                                style="top: 10px; right: 10px; z-index: 10; padding: 5px;"
+                                data-advertisement-id="{{ favorite.advertisement.pk }}"
+                                onclick="toggleFavorite({{ favorite.advertisement.pk }})">
+                            <i class="fas fa-heart favorite-icon" style="color: red; font-size: 1.2rem;"></i>
+                        </button>
+                        
+                        <a href="{% url 'products:advertisement_detail' favorite.advertisement.pk %}" class="text-decoration-none">
+                            <div class="row g-0 h-100">
+                                
+                                <div class="col-md-4">
+                                    {% if favorite.advertisement.main_image %}
+                                    <img src="{{ favorite.advertisement.main_image.url }}" class="img-fluid rounded-start h-100" alt="{{ favorite.advertisement.title }}" style="object-fit: cover; width: 100%; height: 200px;">
+                                    {% elif favorite.advertisement.all_images %}
+                                    <img src="{{ favorite.advertisement.all_images.0.image.url }}" class="img-fluid rounded-start h-100" alt="{{ favorite.advertisement.title }}" style="object-fit: cover; width: 100%; height: 200px;">
+                                    {% else %}
+                                    <div class="bg-light d-flex align-items-center justify-content-center h-100" style="height: 200px;">
+                                        <i class="fas fa-image text-muted fa-3x"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                
+                                <div class="col-md-8">
+                                    <div class="card-body h-100 d-flex flex-column">
+                                        <h5 class="card-title mb-2 text-dark">
+                                            {{ favorite.advertisement.title }}
+                                        </h5>
+                                        
+                                        <p class="card-text flex-grow-1 mb-3 text-dark">{{ favorite.advertisement.description|truncatewords:25 }}</p>
+                                        
+                                        <div class="mt-auto">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <span class="badge bg-dark text-white condition-badge">
+                                                        {% if favorite.advertisement.condition == 'new' %}Новое{% elif favorite.advertisement.condition == 'used' %}Б/у{% elif favorite.advertisement.condition == 'refurbished' %}Восстановленное{% else %}{{ favorite.advertisement.condition }}{% endif %}
+                                                    </span>
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="price text-dark" data-price="{{ favorite.advertisement.price }}">{% if favorite.advertisement.price_for_quantity > 1 %} за {{ favorite.advertisement.price_for_quantity }} шт.{% else %} за шт.{% endif %}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Пагинация избранного">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">Первая</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Следующая</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Последняя</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-heart text-muted fa-5x mb-3"></i>
+                <h3 class="text-muted">В избранном пока ничего нет</h3>
+                <p class="text-muted">Добавьте объявления в избранное, нажав на сердечко</p>
+                <a href="{% url 'core:home' %}" class="btn btn-primary">Перейти к объявлениям</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFavorite(advertisementId) {
+    fetch(`/products/favorites/toggle/${advertisementId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const icon = document.querySelector(`[data-advertisement-id="${advertisementId}"] .favorite-icon`);
+            if (data.is_favorite) {
+                icon.style.color = 'red';
+                icon.classList.add('fas');
+                icon.classList.remove('far');
+            } else {
+                icon.style.color = 'white';
+                icon.classList.add('far');
+                icon.classList.remove('fas');
+            }
+            
+            // Показываем уведомление
+            if (data.message) {
+                alert(data.message);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка:', error);
+        alert('Произошла ошибка при добавлении в избранное');
+    });
+}
+
+// Форматируем все цены с пробелами после тысяч
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('[data-price]').forEach(function(element) {
+        const price = parseFloat(element.getAttribute('data-price'));
+        if (!isNaN(price)) {
+            const formattedPrice = Math.floor(price).toLocaleString('ru-RU') + ' ₽';
+            element.textContent = formattedPrice + element.textContent;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+# Django и основные зависимости
+Django==4.2.7
+Pillow==10.0.1
+
+# Формы и UI
+django-crispy-forms==2.0
+crispy-bootstrap5==0.7
+
+# Фильтрация и поиск
+django-filter==23.3
+
+# API (для будущего расширения)
+djangorestframework==3.14.0
+
+# Утилиты
+python-decouple==3.8
+django-extensions==3.2.3
+
+# База данных (для продакшена)
+psycopg2-binary==2.9.7
+
+# Кэширование
+redis==5.0.1
+django-redis==5.4.0
+
+# Email
+django-anymail==10.1
+
+# Безопасность
+django-cors-headers==4.3.1
+
+# Развертывание
+gunicorn==21.2.0
+whitenoise==6.6.0
+
+# Разработка
+django-debug-toolbar==4.2.0
+django-silk==5.0.4
+
+# Тестирование
+pytest==7.4.2
+pytest-django==4.5.2
+factory-boy==3.3.0
+
+# Линтеры
+flake8==6.1.0
+black==23.7.0
+isort==5.12.0
